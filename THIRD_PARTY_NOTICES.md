@@ -67,7 +67,7 @@ Bundled so OCR works offline. Unmodified files from npm:
 - `lang/div.traineddata.gz`, `lang/eng.traineddata.gz` — the `4.0.0_best_int` files from @tesseract.js-data/div and @tesseract.js-data/eng 1.0.0 (MIT). These are built from the tesseract-ocr/tessdata models, which are Apache License 2.0.
 
 ## Loaded at runtime (not bundled)
-- **Radheef (app.radheef.mv)**, © The Academy of Dhivehi Language — the Dictionary tab opens it in your browser. DhivAI does not copy, fetch or store any entries, as the Academy's terms require written consent for that.
+- **Radheef**, © The Academy of Dhivehi Language. The Dictionary tab opens app.radheef.mv in your browser. After you sign in with your own Dhivehi ID, it shows official answers from mcp.radheef.io under the Radheef access terms (https://radheef.io/terms). Answers are shown exactly as supplied, with attribution, and are never stored or bundled.
 - **dhivehi.mv** — the Dictionary tab can open dhivehi.mv's dictionary, and the Font card links to its fonts page. These are plain links: no dhivehi.mv content or service is used inside DhivAI.
 - **radheef.online** — the Dictionary tab and the spell-check links open this independent Dhivehi dictionary's own pages. None of its content is copied into DhivAI.
 - **Office.js** from appsforoffice.microsoft.com (Microsoft). It is not bundled because its licence is Microsoft's own and Microsoft requires loading it from its CDN. After the first online use, the offline cache keeps the copy in your own browser storage.

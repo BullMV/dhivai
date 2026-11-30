@@ -4,9 +4,9 @@
  * - AI, OCR and Radheef requests are never cached; they simply need internet.
  */
 'use strict';
-var VERSION = 'dhivai-v8';
+var VERSION = 'dhivai-v9';
 var SHELL = [
-  'taskpane.html', 'taskpane.css', 'taskpane.js', 'thaana.js', 'word.js', 'ai.js', 'ocr.js', 'spell.js', 'tts.js',
+  'taskpane.html', 'taskpane.css', 'taskpane.js', 'thaana.js', 'word.js', 'ai.js', 'ocr.js', 'spell.js', 'tts.js', 'radheef.js', 'auth.html',
   'data/islands.js', 'data/dhivehi-words.txt',
   'vendor/tesseract/tesseract.min.js', 'vendor/tesseract/worker.min.js',
   'vendor/tesseract/core/tesseract-core-lstm.wasm.js', 'vendor/tesseract/core/tesseract-core-simd-lstm.wasm.js',

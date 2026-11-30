@@ -13,7 +13,16 @@ A free, open-source (MIT) Word add-in for writing Dhivehi (ދިވެހި). It add
 | **OCR** | Turn a photo or scan into Dhivehi text. Uses Gemini, Claude or Google Cloud Vision with your own key, or free Tesseract with no key. |
 | **Spell** | Dhivehi spell check against a 90,000-word list. Unknown words are highlighted, with at least 4 suggestions each. Clicking one replaces the word everywhere and opens it on Radheef. |
 | **Read aloud** (optional) | Reads selected Dhivehi text aloud, with numbers, dates and Rufiyaa spelled out. Needs a Dhivehi voice server you run yourself (see below). |
-| **Dictionary** | As you type, matching words appear instantly. Meanings come from your choice of three sources. The official [Radheef](https://app.radheef.mv) by the Dhivehi Academy and [dhivehi.mv](https://dhivehi.mv/tools/dictionary/) open in your browser with the word copied. [radheef.online](https://www.radheef.online) shows inside the panel. |
+| **Dictionary** | As you type, matching words appear instantly. Choose a source: the official [Radheef](https://radheef.mv) by the Dhivehi Academy, [radheef.online](https://www.radheef.online) or [dhivehi.mv](https://dhivehi.mv/tools/dictionary/). Sign in with a free **Dhivehi ID** to see the Academy's official meanings right in the panel and get official spelling help in Spell. |
+
+## Official Radheef (optional sign-in)
+
+DhivAI can use the official Radheef service of The Academy of Dhivehi Language ([mcp.radheef.io](https://mcp.radheef.io/mcp)). Each person signs in with their own free Dhivehi ID. DhivAI registers itself as that person's agent, using OAuth with PKCE, and keeps their token only in their own add-in. There is no shared key and no DhivAI server.
+
+- **Dictionary → Academy:** official matches as you type, and official meanings shown exactly as the Academy wrote them, credited "Radheef — The Academy of Dhivehi Language".
+- **Spell:** checks flagged words against the official dictionary and adds official close words. It does this automatically for the first 8 words only, to respect the daily allowance.
+
+DhivAI follows the [Radheef access terms](https://radheef.io/terms): one lookup at a time, only when you ask, nothing stored, and Radheef's wording never changed. Code: `src/radheef.js` and `src/auth.html`.
 
 ## Offline
 
@@ -137,6 +146,7 @@ Then open http://localhost:3100/src/taskpane.html.
 | `src/word.js` | Word API helpers. RTL and fonts are applied by editing the selection's OOXML (`w:bidi`, `w:rtl`, `w:rFonts w:cs`). |
 | `src/ai.js`, `src/ocr.js`, `src/spell.js` | AI helper, OCR and spell check. |
 | `src/tts.js` | Read aloud through the user's own voice server. |
+| `src/radheef.js`, `src/auth.html` | Official Radheef sign-in (Dhivehi ID) and lookups. |
 | `src/sw.js` | Offline cache. **Bump `VERSION` in it whenever you change files**, so users get the update. |
 | `src/vendor/tesseract/` | Bundled offline OCR engine and Dhivehi/English data. |
 | `src/taskpane.*` | The panel UI. |

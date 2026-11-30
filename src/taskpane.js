@@ -249,6 +249,7 @@
     var head = document.createElement('p'); head.className = 'spell-summary';
     head.textContent = unknown.length + ' possible mistake' + (unknown.length > 1 ? 's' : '') + ' · tap a suggestion to fix';
     box.appendChild(head);
+    var rows = [];
     unknown.forEach(function (w) {
       var row = document.createElement('div'); row.className = 'spell-item';
       var top = document.createElement('div'); top.className = 'spell-top';
@@ -266,22 +267,70 @@
       var sug = document.createElement('div'); sug.className = 'spell-sug';
       var list = window.DhivSpell.suggest(w, 5);
       if (!list.length) { sug.innerHTML = '<span class="muted">No suggestions</span>'; }
-      list.forEach(function (s) {
-        var b = document.createElement('button'); b.textContent = s; b.className = 'dv'; b.title = 'Replace every "' + w + '" with "' + s + '" and open it on Radheef';
-        on(b, async function () {
-          var n = await window.DW.replaceWord(w, s);
-          toast('Replaced ' + n + ' × ' + w + ' → ' + s);
-          row.remove();
-          if ($('spell-open-radheef').checked && online()) openUrl(window.DhivSpell.radheefUrl(s));
-        });
-        sug.appendChild(b);
-      });
+      list.forEach(function (s) { sug.appendChild(fixButton(w, s, row)); });
       row.appendChild(sug);
       box.appendChild(row);
+      row._tools = tools; row._ign = ign;
+      rows.push({ w: w, row: row });
     });
     flagged = unknown;
     await window.DW.highlightWords(unknown, 'Yellow');
+    if (window.RadheefOfficial.signedIn() && online()) officialSpell(rows);
   });
+
+  function fixButton(w, s, row) {
+    var b = document.createElement('button'); b.textContent = s; b.className = 'dv'; b.title = 'Replace every "' + w + '" with "' + s + '"';
+    on(b, async function () {
+      var n = await window.DW.replaceWord(w, s);
+      toast('Replaced ' + n + ' × ' + w + ' → ' + s);
+      row.remove();
+      if ($('spell-open-radheef').checked && online()) openUrl(window.DhivSpell.radheefUrl(s));
+    });
+    return b;
+  }
+
+  // Official Radheef help for flagged words: is it in Radheef, and if not, close official words.
+  // Automatic for the first few words only, so a long document doesn't use up the person's allowance.
+  var OFFICIAL_AUTO = 8;
+  async function officialSpell(rows) {
+    for (var i = 0; i < rows.length; i++) {
+      if (i < OFFICIAL_AUTO) {
+        var ok = await officialCheck(rows[i].w, rows[i].row);
+        if (!ok) break; // signed out, offline or allowance reached: stop asking
+      } else {
+        (function (item) {
+          var ask = document.createElement('button'); ask.textContent = 'Ask Radheef'; ask.title = 'Check this word in the official Radheef';
+          on(ask, async function () { ask.remove(); await officialCheck(item.w, item.row); });
+          item.row._tools.insertBefore(ask, item.row._tools.firstChild);
+        })(rows[i]);
+      }
+    }
+  }
+
+  async function officialCheck(w, row) {
+    if (!row.isConnected) return true;
+    var line = document.createElement('div'); line.className = 'spell-rad';
+    line.innerHTML = '<span class="lbl">Radheef: checking…</span>';
+    row.appendChild(line);
+    var R = window.RadheefOfficial;
+    try {
+      var r = await R.exact(w);
+      if (!R.notFound(r)) {
+        line.innerHTML = '<span class="lbl">✓ This word is in Radheef, so it is probably correct.</span>';
+        row._ign.classList.add('primary');
+        return true;
+      }
+      var close = R.entries(await R.close(w)).map(function (e) { return e.word; }).filter(function (x) { return x !== w; }).slice(0, 5);
+      line.innerHTML = '<span class="lbl">' + (close.length ? 'Radheef suggests:' : 'Not in Radheef, and no close words.') + '</span>';
+      close.forEach(function (s) { line.appendChild(fixButton(w, s, row)); });
+      return true;
+    } catch (e) {
+      line.remove();
+      if (e.code === 'limit' || e.code === 'signed_out' || e.code === 'offline') { toast(e.message, true); return false; }
+      toast('Radheef: ' + e.message, true);
+      return true;
+    }
+  }
   on('btn-spell-clear', async function () {
     if (flagged.length) await window.DW.highlightWords(flagged, null);
     flagged = []; $('spell-out').innerHTML = '';
@@ -322,28 +371,137 @@
     } else {
       box.innerHTML = '<span class="muted">Press Enter to search Radheef in English.</span>';
     }
+    if (official()) {
+      // Ask the official Radheef once the person pauses (one search per pause, to respect the allowance).
+      dictTimer = setTimeout(function () { officialSearch(q); }, 650);
+      return;
+    }
     // Show the meaning of what is typed after a short pause.
     dictTimer = setTimeout(function () { lookUp(q); }, 700);
   }
 
-  function renderMatches(list, label) {
+  /** list: words, or {word, slug} entries from the official Radheef. */
+  function renderMatches(list, label, isOfficial) {
     var box = $('dict-matches');
     box.innerHTML = '';
     if (label) { var h = document.createElement('span'); h.className = 'muted'; h.textContent = label; box.appendChild(h); }
-    list.forEach(function (w) {
-      var b = document.createElement('button'); b.textContent = w; b.className = w === dictWord ? 'on' : '';
-      b.addEventListener('click', function () { dq.value = w; lookUp(w); markMatch(); });
+    list.forEach(function (item) {
+      var w = typeof item === 'string' ? item : item.word, slug = typeof item === 'string' ? null : item.slug;
+      var b = document.createElement('button'); b.textContent = w;
+      b.className = (w === dictWord ? 'on ' : '') + (isOfficial ? 'rad' : '');
+      b.addEventListener('click', function () { dq.value = w; lookUp(w, slug); markMatch(); });
       box.appendChild(b);
     });
   }
+
+  // ------------------------------------------------ official Radheef (signed in)
+  var R = window.RadheefOfficial;
+  function official() { return dictSource === 'academy' && R.signedIn(); }
+  var searchSeq = 0, meaningSeq = 0;
+
+  async function officialSearch(q) {
+    var my = ++searchSeq;
+    try {
+      var english = !T.isThaana(q);
+      var r = english ? await R.english(q) : await R.search(q);
+      if (my !== searchSeq) return;
+      var list = R.entries(r).slice(0, 20);
+      if (list.length) renderMatches(list, 'Official Radheef', true);
+      else if (english) renderMatches([], 'No Dhivehi words found for “' + q + '” in Radheef.');
+      // For Thaana with no official match, keep DhivAI's own matches on screen.
+    } catch (e) { officialError(e); }
+  }
+
+  function renderMeaningText(el, text) {
+    // Show Radheef's text exactly as supplied. Only light formatting marks (**bold**, # headings) are rendered.
+    el.innerHTML = '';
+    String(text).split('\n').forEach(function (line) {
+      var div = document.createElement('div');
+      var m = line.match(/^#{1,6}\s+(.*)$/);
+      var content = m ? m[1] : line;
+      content.split(/(\*\*[^*]+\*\*)/).forEach(function (part) {
+        if (/^\*\*[^*]+\*\*$/.test(part)) { var b = document.createElement('b'); b.textContent = part.slice(2, -2); div.appendChild(b); }
+        else div.appendChild(document.createTextNode(part));
+      });
+      if (m) div.style.fontWeight = '700';
+      if (!T.isThaana(content) && /[A-Za-z]/.test(content)) { div.dir = 'ltr'; div.style.textAlign = 'left'; }
+      el.appendChild(div);
+    });
+  }
+
+  async function officialMeaning(w, slug) {
+    var my = ++meaningSeq;
+    var body = $('rad-meaning-body');
+    $('rad-meaning').classList.remove('hidden');
+    $('rad-meaning-more').classList.add('hidden');
+    body.innerHTML = '<span class="muted">Looking up in Radheef…</span>';
+    $('rad-accessed').textContent = 'Accessed ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+    try {
+      var r = slug ? await R.word(slug) : await R.exact(w);
+      if (my !== meaningSeq) return;
+      if (R.notFound(r)) {
+        body.innerHTML = '';
+        var p = document.createElement('div'); p.className = 'muted';
+        p.textContent = '“' + w + '” is not in Radheef. If it is a real word, you can propose it to the Academy at app.radheef.mv.';
+        body.appendChild(p);
+        $('rad-meaning-more').classList.remove('hidden');
+        return;
+      }
+      renderMeaningText(body, r.text || '');
+    } catch (e) { if (my === meaningSeq) { $('rad-meaning').classList.add('hidden'); officialError(e); } }
+  }
+
+  on('btn-rad-close', async function () {
+    var r = await R.close(dictWord);
+    var list = R.entries(r).slice(0, 12);
+    renderMatches(list, list.length ? 'Close words in Radheef' : 'No close words in Radheef.', true);
+  });
+
+  function officialError(e) {
+    if (e.code === 'signed_out') updateRadheefUI();
+    toast(e.message || String(e), true);
+  }
+
+  function updateRadheefUI() {
+    var academy = dictSource === 'academy', signed = R.signedIn();
+    $('rad-signin').classList.toggle('hidden', !academy || signed);
+    $('rad-account').classList.toggle('hidden', !academy || !signed);
+    $('dict-mv').classList.toggle('hidden', src().embed || (academy && signed));
+    $('btn-dict-copy').classList.toggle('hidden', src().embed || (academy && signed));
+    if (!academy || !signed) $('rad-meaning').classList.add('hidden');
+  }
+
+  on('btn-rad-signin', async function () {
+    await R.signIn();
+    toast('Signed in to the official Radheef');
+    updateRadheefUI();
+    if (dq.value.trim()) officialSearch(dq.value.trim());
+  });
+  // A sign-in that came back to this window (no pop-up available) is finished here.
+  R.resume().then(function (done) {
+    if (!done) return;
+    toast('Signed in to the official Radheef');
+    showTab('dict');
+    updateRadheefUI();
+  }).catch(function (e) { toast(e.message || String(e), true); });
+  $('btn-rad-signout').addEventListener('click', async function (e) {
+    e.preventDefault();
+    await R.signOut();
+    updateRadheefUI();
+    toast('Signed out of Radheef');
+  });
+  document.querySelectorAll('[data-url]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); openUrl(a.dataset.url); });
+  });
   function markMatch() {
     document.querySelectorAll('#dict-matches button').forEach(function (b) { b.classList.toggle('on', b.textContent === dictWord); });
   }
 
-  // Dictionary sources. Only radheef.online can open on a word and be shown inside the panel.
-  // The Academy's official Radheef (blocks embedding, word pages use internal IDs) and dhivehi.mv
-  // (desktop-only page, no word links) open in the browser with the word copied for pasting.
-  // DhivAI never fetches their entries itself: the Academy's terms require written consent for that.
+  // Dictionary sources.
+  // - academy: the official Radheef. Signed in with Dhivehi ID, meanings come through the Academy's
+  //   own service (mcp.radheef.io) and show here; otherwise it opens in the browser with the word copied.
+  // - radheef.online: shown inside the panel.
+  // - dhivehi.mv: desktop-only page with no word links, so it opens in the browser.
   var SOURCES = {
     academy: { name: 'the official Radheef', url: function () { return 'https://app.radheef.mv/'; }, embed: false,
       credit: 'Radheef © The Academy of Dhivehi Language' },
@@ -365,6 +523,7 @@
     $('dict-mv-note').textContent = 'Opens ' + src().name + ' in your browser with the word copied. Paste it into its search box (Ctrl+V).';
     $('dict-credit').textContent = src().credit;
     frameWord = null;
+    updateRadheefUI();
     showMeaning();
   }
   document.querySelectorAll('[data-src]').forEach(function (b) { b.addEventListener('click', function () { setSource(b.dataset.src); }); });
@@ -384,13 +543,14 @@
   }
 
   var frameWord = '';
-  function lookUp(w) {
+  function lookUp(w, slug) {
     clearTimeout(dictTimer);
     if (!w) return;
     dictWord = w;
     $('dict-word').textContent = w;
     $('dict-current').classList.remove('hidden');
     markMatch();
+    if (official() && online()) { officialMeaning(w, slug); return; }
     showMeaning();
   }
   function showMeaning() {

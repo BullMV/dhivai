@@ -5,14 +5,14 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>AD50DEF6-327C-4046-8812-1FC23F19C941</Id>
-  <Version>0.1.0.0</Version>
-  <ProviderName>DhivAI (open source)</ProviderName>
+  <Version>1.0.0.0</Version>
+  <ProviderName>DhivAI</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="DhivAI Dhivehi Tools"/>
   <Description DefaultValue="Free Dhivehi (Thaana) tools for Word: RTL and fonts, dates, Rufiyaa in words, Latin-Thaana conversion, spell check, dictionary, OCR and an AI writing helper."/>
-  <IconUrl DefaultValue="https://localhost:3000/assets/icons/icon-32.png"/>
-  <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/icons/icon-80.png"/>
-  <SupportUrl DefaultValue="https://localhost:3000/src/taskpane.html"/>
+  <IconUrl DefaultValue="https://localhost:3000/assets/icons/icon-64.png"/>
+  <HighResolutionIconUrl DefaultValue="https://localhost:3000/assets/icons/icon-128.png"/>
+  <SupportUrl DefaultValue="https://localhost:3000/support.html"/>
   <AppDomains>
     <AppDomain>https://generativelanguage.googleapis.com</AppDomain>
     <AppDomain>https://api.anthropic.com</AppDomain>
@@ -20,6 +20,8 @@
     <AppDomain>https://www.radheef.online</AppDomain>
     <AppDomain>https://dhivehi.mv</AppDomain>
     <AppDomain>https://app.radheef.mv</AppDomain>
+    <AppDomain>https://mcp.radheef.io</AppDomain>
+    <AppDomain>https://dhivehi.id</AppDomain>
   </AppDomains>
   <Hosts>
     <Host Name="Document"/>

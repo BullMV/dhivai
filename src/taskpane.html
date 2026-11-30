@@ -198,6 +198,21 @@
           <button id="btn-dict-open" title="Open in browser">↗</button>
         </span>
       </div>
+      <div id="rad-signin" class="card setup hidden">
+        <h2>Official meanings, right here</h2>
+        <p class="muted" style="margin:0 0 10px">Sign in with your free Dhivehi ID to see the Academy's own definitions inside Word, and to get official spelling help.</p>
+        <button id="btn-rad-signin" class="primary" style="width:100%">Sign in with Dhivehi ID</button>
+        <p class="muted small" style="margin:8px 0 0">By signing in you agree to the <a href="#" data-url="https://radheef.io/terms">Radheef access terms</a>. The Academy records your account and lookups (<a href="#" data-url="https://radheef.mv/static/privacy-policy/">privacy</a>).</p>
+      </div>
+      <div id="rad-account" class="rad-account hidden">
+        <span>✓ Signed in to the official Radheef</span>
+        <a href="#" id="btn-rad-signout">Sign out</a>
+      </div>
+      <div id="rad-meaning" class="card rad-meaning hidden">
+        <div id="rad-meaning-body" class="dv"></div>
+        <div id="rad-meaning-more" class="row hidden"><button id="btn-rad-close" class="grow">Find close words</button></div>
+        <p class="rad-credit">Radheef — The Academy of Dhivehi Language · <a href="#" data-url="https://radheef.mv">radheef.mv</a> · <span id="rad-accessed"></span></p>
+      </div>
       <div id="dict-mv" class="card hidden">
         <button id="btn-mv-open" class="primary" style="width:100%">Look up ↗</button>
         <p id="dict-mv-note" class="muted" style="margin:8px 0 0"></p>
@@ -304,6 +319,7 @@
   <script src="ocr.js"></script>
   <script src="spell.js"></script>
   <script src="tts.js"></script>
+  <script src="radheef.js"></script>
   <script src="taskpane.js"></script>
 </body>
 </html>

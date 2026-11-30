@@ -37,7 +37,7 @@ const manifest = fs.readFileSync(path.join(ROOT, 'manifest.xml'), 'utf8').split(
 if (manifest.includes('localhost:3000')) throw new Error('manifest.xml still mentions localhost:3000');
 fs.writeFileSync(path.join(OUT, 'manifest.xml'), manifest);
 
-for (const page of ['index.html', 'privacy.html']) {
+for (const page of ['index.html', 'privacy.html', 'support.html', 'terms.html', 'robots.txt', 'sitemap.xml']) {
   fs.writeFileSync(path.join(OUT, page), fill(fs.readFileSync(path.join(ROOT, 'site', page), 'utf8')));
 }
 for (const doc of ['LICENSE', 'THIRD_PARTY_NOTICES.md']) fs.copyFileSync(path.join(ROOT, doc), path.join(OUT, doc));

@@ -135,6 +135,19 @@ ol.muted { margin: 0 0 8px; padding-left: 18px; }
 .dict-frame { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; height: 62vh; min-height: 360px; background: #fff; }
 .dict-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
 
+/* Official Radheef */
+.rad-account { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--brand); margin: 0 4px 10px; }
+.rad-account a { color: var(--muted); font-size: 12px; }
+.rad-meaning #rad-meaning-body { direction: rtl; text-align: right; font-size: 16px; line-height: 1.85; white-space: pre-wrap; }
+.rad-meaning #rad-meaning-body .muted { direction: ltr; text-align: left; font-family: inherit; }
+.rad-credit { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+.rad-credit a, .card .muted a { color: var(--brand); }
+.dict-matches button.rad { border-color: var(--brand); }
+.spell-badge { font-size: 11px; color: var(--brand); margin-right: 6px; }
+.spell-rad { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; direction: rtl; align-items: center; }
+.spell-rad .lbl { direction: ltr; font-size: 11px; color: var(--muted); }
+.spell-rad button.dv { font-size: 16px; padding: 3px 12px; border-radius: 16px; border: 1px solid var(--brand); background: var(--card); }
+
 .offline-bar { background: #8a5a00; color: #fff; font-size: 12px; padding: 5px 14px; }
 .toast { position: fixed; left: 10px; right: 10px; bottom: 10px; padding: 9px 12px; border-radius: 8px; background: var(--ink); color: var(--bg); box-shadow: 0 4px 14px rgba(0,0,0,.2); }
 .toast.error { background: var(--danger); color: #fff; }

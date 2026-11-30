@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radheef sign-in</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <style>
+    body { margin: 0; font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; background: #f4f6f5; color: #1b2220;
+      display: flex; align-items: center; justify-content: center; min-height: 100vh; text-align: center; }
+    @media (prefers-color-scheme: dark) { body { background: #131716; color: #e8eeeb; } }
+    p { max-width: 320px; padding: 16px; }
+  </style>
+</head>
+<body>
+  <p id="msg">Connecting to Radheef…</p>
+  <script>
+  /* DhivAI sign-in relay (MIT).
+   * ?start=<url>  → go to Radheef's own sign-in page (only that address is allowed).
+   * ?code=…       → hand the result back to the DhivAI panel, then close. */
+  (function () {
+    'use strict';
+    var p = new URLSearchParams(location.search);
+    var msg = document.getElementById('msg');
+    var base = 'https://mcp.radheef.io';
+    try { base = (localStorage.getItem('dhivai.radheef.base') || base).replace(/\/+$/, ''); } catch (e) { /* storage blocked */ }
+
+    var start = p.get('start');
+    if (start) {
+      // Only forward to Radheef's authorization page, never anywhere else.
+      if (start.indexOf(base + '/authorize?') === 0) {
+        location.replace(start);
+      }
+      else { msg.textContent = 'This sign-in link is not for Radheef, so it was stopped.'; }
+      return;
+    }
+
+    var result = {
+      type: 'dhivai-auth',
+      code: p.get('code'), state: p.get('state'), iss: p.get('iss'),
+      error: p.get('error'), error_description: p.get('error_description')
+    };
+    var sent = false;
+    function send() {
+      if (sent) return;
+      if (window.opener && !window.opener.closed) {
+        sent = true;
+        window.opener.postMessage(result, location.origin);
+        msg.textContent = 'Signed in. You can close this window.';
+        setTimeout(function () { window.close(); }, 300);
+        return;
+      }
+      if (window.Office && Office.context && Office.context.ui && Office.context.ui.messageParent) {
+        sent = true;
+        Office.context.ui.messageParent(JSON.stringify(result));
+        msg.textContent = 'Signed in. Returning to Word…';
+        return;
+      }
+      // No pop-up and no Word dialog (the browser used this same window): hand over through
+      // this site's own storage and go back to DhivAI, which finishes signing in.
+      try {
+        sent = true;
+        localStorage.setItem('dhivai.radheef.result', JSON.stringify(result));
+        msg.textContent = 'Signed in. Returning to DhivAI…';
+        location.replace('taskpane.html');
+      } catch (e) {
+        msg.textContent = 'Signed in, but this window could not reach DhivAI. Close it and try again from the Dictionary tab.';
+      }
+    }
+    if (window.opener) send();
+    else if (window.Office && Office.onReady) Office.onReady(send);
+    else send();
+  })();
+  </script>
+</body>
+</html>
