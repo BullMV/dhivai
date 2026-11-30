@@ -1,0 +1,15 @@
+{
+  "name": "dhivai-word-addin",
+  "version": "0.1.0",
+  "description": "DhivAI: free Dhivehi (Thaana) toolbar and AI writing helper for Microsoft Word",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "certs": "npx office-addin-dev-certs install",
+    "start": "node server.js",
+    "test": "node --test test/"
+  },
+  "devDependencies": {
+    "office-addin-dev-certs": "^1.13.0"
+  }
+}

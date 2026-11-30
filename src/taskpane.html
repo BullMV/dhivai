@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DhivAI</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <link rel="stylesheet" href="taskpane.css">
+</head>
+<body>
+  <header class="top">
+    <img src="../assets/icons/icon-32.png" alt="" width="22" height="22">
+    <h1>DhivAI</h1>
+    <span class="dv brand-dv">ދިވެހި</span>
+  </header>
+
+  <div id="offline-bar" class="offline-bar hidden" role="status">Offline. AI and Radheef need internet; everything else works.</div>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="format" class="active">Format</button>
+    <button role="tab" data-tab="insert">Insert</button>
+    <button role="tab" data-tab="convert">Convert</button>
+    <button role="tab" data-tab="spell">Spell</button>
+    <button role="tab" data-tab="dict">Dictionary</button>
+    <button role="tab" data-tab="ai">AI</button>
+    <button role="tab" data-tab="ocr">OCR</button>
+  </nav>
+
+  <main>
+    <!-- FORMAT -->
+    <section id="tab-format" class="panel active">
+      <div class="card">
+        <h2>Direction</h2>
+        <div class="seg">
+          <button id="btn-rtl">ދިވެހި · Right to left</button>
+          <button id="btn-ltr">English · Left to right</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Font</h2>
+        <div class="row">
+          <select id="font-name" data-store="font">
+            <option>Faruma</option>
+            <option>MV Boli</option>
+            <option>MV Waheed</option>
+            <option>MV Faseyha</option>
+            <option>MV Typewriter</option>
+            <option>Noto Sans Thaana</option>
+          </select>
+          <input id="font-size" data-store="fontSize" class="num" type="number" min="6" max="96" value="12" title="Size">
+          <button id="btn-font" class="primary">Apply</button>
+        </div>
+        <label class="check"><input type="checkbox" id="font-also-latin" data-store="fontAlsoLatin"> Use for English letters too</label>
+        <a href="#" id="link-fonts" class="link small-left">Don't have Faruma? Get free Dhivehi fonts ↗</a>
+      </div>
+
+      <div class="card">
+        <h2>Tidy up</h2>
+        <div class="row wrap">
+          <button id="btn-punct">Fix punctuation ، ؟</button>
+          <button id="btn-spaces">Remove extra spaces</button>
+          <button id="btn-count">Count words</button>
+        </div>
+        <div id="count-out" class="muted"></div>
+      </div>
+
+      <div class="card">
+        <h2>Read aloud</h2>
+        <div id="tts-controls" class="row">
+          <button id="btn-tts-read" class="primary">🔊 Read selection</button>
+          <button id="btn-tts-stop">Stop</button>
+        </div>
+        <div id="tts-status" class="preview dv"></div>
+        <details id="tts-setup" class="more">
+          <summary>Voice setup</summary>
+          <p class="muted">Needs a Dhivehi voice server running on your computer (e.g. DhivehiTTS-http). See the README.</p>
+          <input id="tts-url" data-store="tts.url" type="text" autocomplete="off" placeholder="http://localhost:8000">
+          <div class="row">
+            <select id="tts-voice" data-store="tts.voice"><option value="female">Female</option><option value="male">Male</option></select>
+            <input id="tts-speed" data-store="tts.speed" class="num" type="number" min="0.5" max="1.5" step="0.1" value="0.9" title="Speed">
+            <button id="btn-tts-test">Test</button>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- INSERT -->
+    <section id="tab-insert" class="panel">
+      <div class="card">
+        <h2>Date</h2>
+        <div class="row"><input type="date" id="date-pick"></div>
+        <div class="preview dv" id="date-preview"></div>
+        <div class="row wrap">
+          <button id="btn-date-greg" class="primary">Gregorian</button>
+          <button id="btn-date-hijri" class="primary">Hijri</button>
+          <button id="btn-date-both">Both</button>
+        </div>
+        <details class="more">
+          <summary>Options</summary>
+          <label class="check"><input type="checkbox" id="date-weekday" data-store="date.weekday" checked> Weekday</label>
+          <label class="check"><input type="checkbox" id="date-suffix" data-store="date.suffix" checked> Year suffix (މ. / ހ.)</label>
+          <div class="row">
+            <span class="muted grow">Hijri adjustment (days)</span>
+            <input id="hijri-offset" data-store="hijriOffset" class="num" type="number" min="-2" max="2" value="0">
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>Rufiyaa in words</h2>
+        <div class="row"><input id="rf-amount" type="text" inputmode="decimal" placeholder="Amount, or select a number"></div>
+        <div class="preview dv" id="rf-preview-dv"></div>
+        <div class="preview" id="rf-preview-en"></div>
+        <div class="row">
+          <button id="btn-rf-dv" class="primary">ދިވެހި</button>
+          <button id="btn-rf-en">English</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Number in words</h2>
+        <div class="row"><input id="num-amount" type="number" min="0" placeholder="e.g. 2026"><button id="btn-num">Insert</button></div>
+      </div>
+
+      <div class="card">
+        <h2>Island</h2>
+        <div class="row">
+          <select id="atoll" class="atoll"></select>
+          <select id="island"></select>
+        </div>
+        <div class="row">
+          <button id="btn-island-dv" class="primary">ދިވެހި</button>
+          <button id="btn-island-en">English</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Symbols</h2>
+        <div class="symbols" id="symbols"></div>
+      </div>
+    </section>
+
+    <!-- CONVERT -->
+    <section id="tab-convert" class="panel">
+      <div class="card">
+        <h2>Selected text</h2>
+        <div class="stack">
+          <button id="btn-lat2th" class="primary">dhivehi → ދިވެހި</button>
+          <button id="btn-th2lat">ދިވެހި → dhivehi</button>
+          <button id="btn-phon">Typed with keyboard off → ދިވެހި</button>
+        </div>
+        <div class="row">
+          <button id="btn-digits-ar" class="grow">123 → ١٢٣</button>
+          <button id="btn-digits-en" class="grow">١٢٣ → 123</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Try it</h2>
+        <textarea id="conv-in" rows="2" placeholder="Type Latin or Thaana"></textarea>
+        <div class="preview dv" id="conv-out"></div>
+      </div>
+    </section>
+
+    <!-- SPELL -->
+    <section id="tab-spell" class="panel">
+      <div class="card">
+        <div class="row">
+          <button id="btn-spell" class="primary grow">Check spelling</button>
+          <button id="btn-spell-clear">Clear</button>
+        </div>
+        <label class="check"><input type="checkbox" id="spell-open-radheef" data-store="spell.radheef" checked> Open the word on Radheef after fixing</label>
+      </div>
+      <div id="spell-out"></div>
+    </section>
+
+    <!-- DICTIONARY -->
+    <section id="tab-dict" class="panel">
+      <div class="seg seg-sm seg-3">
+        <button data-src="academy" title="Official Radheef by the Dhivehi Academy (app.radheef.mv)">Academy</button>
+        <button data-src="radheef" title="radheef.online">radheef.online</button>
+        <button data-src="dhivehimv" title="dhivehi.mv dictionary">dhivehi.mv</button>
+      </div>
+      <div class="card">
+        <div class="row">
+          <input id="dict-q" type="search" class="dv" dir="rtl" autocomplete="off" placeholder="ލަފުޒެއް ލިޔުއްވާ…">
+          <button id="btn-dict-sel" title="Look up the selected word">Selected</button>
+        </div>
+        <label class="check"><input type="checkbox" id="dict-phonetic" data-store="dict.phonetic" checked> Type Thaana with English keys</label>
+        <div id="dict-matches" class="dict-matches"></div>
+      </div>
+      <div id="dict-current" class="dict-current hidden">
+        <span id="dict-word" class="dv"></span>
+        <span>
+          <button id="btn-dict-listen" class="hidden" title="Read aloud">🔊</button>
+          <button id="btn-dict-copy" class="hidden" title="Copy the word">Copy</button>
+          <button id="btn-dict-insert">Insert</button>
+          <button id="btn-dict-open" title="Open in browser">↗</button>
+        </span>
+      </div>
+      <div id="dict-mv" class="card hidden">
+        <button id="btn-mv-open" class="primary" style="width:100%">Look up ↗</button>
+        <p id="dict-mv-note" class="muted" style="margin:8px 0 0"></p>
+      </div>
+      <div id="dict-offline" class="notice hidden">Meanings need internet. They'll load when you're back online.</div>
+      <div id="dict-frame-wrap" class="dict-frame hidden">
+        <iframe id="dict-frame" title="Radheef dictionary" referrerpolicy="no-referrer" loading="lazy"></iframe>
+      </div>
+
+      <p id="dict-credit" class="muted small">Meanings from radheef.online</p>
+    </section>
+
+    <!-- AI -->
+    <section id="tab-ai" class="panel">
+      <div id="ai-setup" class="card setup hidden">
+        <h2>Turn on the free AI helper</h2>
+        <ol class="muted">
+          <li>Open <b>aistudio.google.com/apikey</b> and sign in with Google</li>
+          <li>Click <b>Create API key</b> and paste it below</li>
+        </ol>
+        <div class="row">
+          <input id="ai-key-quick" type="password" autocomplete="off" placeholder="Paste key (AIza…)">
+          <button id="btn-ai-key" class="primary">Save</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Selected text</h2>
+        <div class="grid2">
+          <button data-ai="improve" class="primary">Improve</button>
+          <button data-ai="grammar" class="primary">Fix grammar</button>
+          <button data-ai="formal">Make formal</button>
+          <button data-ai="simplify">Simplify</button>
+          <button data-ai="summarize">Summarize</button>
+          <button data-ai="letter">Official letter</button>
+          <button data-ai="to_dv">→ ދިވެހި</button>
+          <button data-ai="to_en">→ English</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Write</h2>
+        <textarea id="ai-prompt" rows="2" placeholder="e.g. A short notice that the office is closed on Friday"></textarea>
+        <div class="row"><button id="btn-ai-write" class="primary grow">Write</button></div>
+      </div>
+
+      <div id="ai-result" class="card hidden">
+        <div id="ai-out" class="result dv" dir="auto"></div>
+        <div class="row">
+          <button id="btn-ai-replace" class="primary grow">Replace</button>
+          <button id="btn-ai-insert" class="grow">Insert after</button>
+          <button id="btn-ai-copy">Copy</button>
+        </div>
+      </div>
+
+      <details class="more">
+        <summary>AI options</summary>
+        <label>Provider
+          <select id="ai-provider" data-store="provider">
+            <option value="gemini">Google Gemini (free)</option>
+            <option value="claude">Anthropic Claude (paid)</option>
+          </select>
+        </label>
+        <label>Gemini key <input id="key-gemini" data-store="key.gemini" type="password" autocomplete="off"></label>
+        <label>Gemini model <input id="model-gemini" data-store="model.gemini" type="text" value="gemini-2.5-flash"></label>
+        <label>Claude key <input id="key-claude" data-store="key.claude" type="password" autocomplete="off"></label>
+        <label>Claude model <input id="model-claude" data-store="model.claude" type="text" value="claude-sonnet-5-5"></label>
+        <label>Google Vision key (OCR, optional) <input id="key-vision" data-store="key.vision" type="password" autocomplete="off"></label>
+        <p class="muted small">Keys stay on this computer and go only to the provider you pick.</p>
+      </details>
+    </section>
+
+    <!-- OCR -->
+    <section id="tab-ocr" class="panel">
+      <div class="card">
+        <label class="drop" for="ocr-file">
+          <img id="ocr-img" class="hidden" alt="">
+          <span id="ocr-drop-text">Choose a photo or scan</span>
+          <input type="file" id="ocr-file" accept="image/*">
+        </label>
+        <div class="row">
+          <select id="ocr-engine" data-store="ocr.engine" class="grow">
+            <option value="auto">Best available</option>
+            <option value="gemini">Gemini</option>
+            <option value="vision">Google Vision</option>
+            <option value="tesseract">Offline</option>
+          </select>
+          <button id="btn-ocr" class="primary">Read text</button>
+        </div>
+      </div>
+      <div id="ocr-result" class="card hidden">
+        <div id="ocr-out" class="result dv" dir="auto" contenteditable="true"></div>
+        <div class="row"><button id="btn-ocr-insert" class="primary grow">Insert into document</button></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="thaana.js"></script>
+  <script src="data/islands.js"></script>
+  <script src="word.js"></script>
+  <script src="ai.js"></script>
+  <script src="ocr.js"></script>
+  <script src="spell.js"></script>
+  <script src="tts.js"></script>
+  <script src="taskpane.js"></script>
+</body>
+</html>

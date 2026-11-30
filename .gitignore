@@ -1,0 +1,5 @@
+node_modules/
+references/
+.DS_Store
+_site/
+.claude/

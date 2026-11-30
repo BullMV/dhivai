@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DhivAI Privacy</title>
+  <link rel="icon" href="assets/icons/icon-32.png">
+  <style>
+    :root { --brand: #0b6e4f; --bg: #f4f6f5; --card: #fff; --ink: #1b2220; --muted: #5f6b67; --line: #e1e6e4; }
+    @media (prefers-color-scheme: dark) { :root { --brand: #3fb68b; --bg: #131716; --card: #1c2120; --ink: #e8eeeb; --muted: #94a19c; --line: #2c3532; } }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 "Segoe UI", system-ui, -apple-system, sans-serif; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 32px 16px 48px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; }
+    h1 { font-size: 26px; margin: 0 0 4px; }
+    h2 { font-size: 17px; margin: 22px 0 6px; }
+    li { margin: 4px 0; }
+    a { color: var(--brand); }
+    .muted { color: var(--muted); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p><a href="index.html">← DhivAI</a></p>
+    <div class="card">
+      <h1>Privacy</h1>
+      <p class="muted">DhivAI, the free Dhivehi tools add-in for Microsoft Word. Last updated 30 November 2026.</p>
+
+      <h2>The short version</h2>
+      <p>DhivAI has no server, no accounts, no analytics and no ads. It does not collect anything about you. Your documents stay in Word.</p>
+
+      <h2>What stays on your computer</h2>
+      <ul>
+        <li>Your settings and any API keys you enter are kept in the add-in's local storage on your own computer.</li>
+        <li>The add-in's files are cached on your computer so most tools work offline.</li>
+        <li>Spell check, conversion, dates, Rufiyaa words and offline OCR all run on your computer.</li>
+      </ul>
+
+      <h2>When text leaves your computer</h2>
+      <p>Only when you use a feature that needs an online service, and only to the service you choose:</p>
+      <ul>
+        <li><b>AI helper and AI OCR:</b> the selected text or image goes to Google Gemini or Anthropic Claude, using your own key, under that provider's terms and privacy policy. On Google's free tier, Google may use what you send to improve its products.</li>
+        <li><b>Google Vision OCR</b> (only if you add a Vision key): the image goes to Google Cloud.</li>
+        <li><b>Dictionary:</b> the word you look up is sent to the dictionary website you choose (radheef.online is shown inside the panel; the Dhivehi Academy's Radheef and dhivehi.mv open in your browser). Those sites have their own privacy policies.</li>
+        <li><b>Read aloud</b> (only if you set it up): the text goes to the voice server address you entered.</li>
+      </ul>
+
+      <h2>Microsoft</h2>
+      <p>Like every Word add-in, DhivAI loads Microsoft's Office.js library from Microsoft. Microsoft's own privacy statement covers Word and Office.</p>
+
+      <h2>Hosting</h2>
+      <p>The add-in's files are served by GitHub Pages ({{BASE}}). GitHub may log technical request details such as IP addresses, as described in GitHub's privacy statement. DhivAI does not receive them.</p>
+
+      <h2>Contact</h2>
+      <p>DhivAI is open source (MIT). Questions or problems: open an issue in the project's repository.</p>
+    </div>
+  </div>
+</body>
+</html>
